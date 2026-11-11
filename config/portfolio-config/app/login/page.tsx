@@ -3,7 +3,7 @@ import { SubpageFooter, SubpageHeader } from "../_components/subpage-chrome";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
-  title: "Sign in — Levi McLean",
+  title: "Sign in — Levi McLean's World",
   robots: { index: false, follow: false },
 };
 
@@ -12,11 +12,9 @@ export default function LoginPage() {
     <>
       <SubpageHeader />
       <main className="route-main">
-        <p className="route-kicker">ACCOUNT</p>
+        <p className="route-kicker">PRIVATE AREA</p>
         <h1 className="route-title">Sign in</h1>
-        <p className="route-intro">
-          Use your username or email address and password.
-        </p>
+        <p className="route-intro">The front door for the parts of this site that are just for me.</p>
         <LoginForm />
       </main>
       <SubpageFooter />

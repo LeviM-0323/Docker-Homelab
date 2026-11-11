@@ -1,64 +1,36 @@
-import {
-  authenticate,
-  createSession,
-  serializeSessionCookie,
-} from "../../../../lib/auth";
+import { createSession, sessionCookie, signIn } from "../../../../lib/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const genericFailure = { error: "Invalid username/email or password." };
-
-function invalidRequest(message: string, status = 400) {
-  return Response.json(
-    { error: message },
-    { status, headers: { "Cache-Control": "no-store" } },
-  );
-}
-
 export async function POST(request: Request) {
-  if (!request.headers.get("content-type")?.includes("application/json")) {
-    return invalidRequest("Send login details as JSON.", 415);
-  }
-
-  const contentLength = Number(request.headers.get("content-length") ?? 0);
-  if (contentLength > 4096) {
-    return invalidRequest("Login request is too large.", 413);
-  }
-
   let body: unknown;
   try {
-    const text = await request.text();
-    if (Buffer.byteLength(text, "utf8") > 4096) {
-      return invalidRequest("Login request is too large.", 413);
-    }
-    body = JSON.parse(text);
+    body = await request.json();
   } catch {
-    return invalidRequest("Login request must contain valid JSON.");
+    return Response.json({ error: "Enter your username and password." }, { status: 400 });
   }
 
   if (
     !body ||
     typeof body !== "object" ||
     !("identifier" in body) ||
-    typeof body.identifier !== "string" ||
     !("password" in body) ||
+    typeof body.identifier !== "string" ||
     typeof body.password !== "string" ||
-    body.identifier.trim().length === 0 ||
-    body.identifier.length > 320 ||
-    body.password.length === 0 ||
-    body.password.length > 1024
+    body.identifier.trim() === "" ||
+    body.password === ""
   ) {
-    return invalidRequest("Enter your username or email and password.");
+    return Response.json({ error: "Enter your username and password." }, { status: 400 });
   }
 
   try {
-    const account = await authenticate(body.identifier.trim(), body.password);
+    const account = await signIn(body.identifier.trim(), body.password);
     if (!account) {
-      return Response.json(genericFailure, {
-        status: 401,
-        headers: { "Cache-Control": "no-store" },
-      });
+      return Response.json(
+        { error: "That username or password was not correct." },
+        { status: 401, headers: { "Cache-Control": "no-store" } },
+      );
     }
 
     const token = await createSession(account.id);
@@ -67,12 +39,15 @@ export async function POST(request: Request) {
       {
         headers: {
           "Cache-Control": "no-store",
-          "Set-Cookie": serializeSessionCookie(token),
+          "Set-Cookie": sessionCookie(token),
         },
       },
     );
   } catch {
-    console.error("Login request failed because the authentication service is unavailable.");
-    return invalidRequest("Sign-in is temporarily unavailable.", 503);
+    console.error("Login failed because the account service is unavailable.");
+    return Response.json(
+      { error: "Sign in is temporarily unavailable." },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
   }
 }

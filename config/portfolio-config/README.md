@@ -2,8 +2,9 @@
 
 The Next.js application is now configured to serve `levimclean.world` through
 the existing nginx-proxy and Let's Encrypt services. The PHP site is no longer
-routed through the public proxy. The account, email, and Energy Shop features
-have not been migrated and are unavailable from the new site.
+routed through the public proxy. The site has a small fresh authentication
+layer using the existing `users` table, with protected account and admin pages.
+Legacy account preservation and import are intentionally out of scope.
 
 ## Start the site
 
@@ -20,8 +21,10 @@ healthy, open `https://levimclean.world`. Check readiness on the Docker host:
 curl --fail --header 'Host: levimclean.world' http://127.0.0.1/api/health
 ```
 
-Compose reports container readiness from `/api/health`. The application does
-not yet use a database or send email.
+Compose reports container readiness from `/api/health`. Set
+`PORTFOLIO_DATABASE_URL` for the production service. The application creates
+the `portfolio_sessions` table on first account access; the existing `users`
+table must already be present.
 
 ## Local development
 
@@ -40,14 +43,10 @@ From this directory, run:
 npm run test:e2e
 ```
 
-The test command starts a one-off app with the `portfolio-test` Compose profile.
-It provisions a disposable MySQL database and Mailpit SMTP sink on a private
-Docker network, runs the HTTP tests inside the app container, then removes the
-test containers. The test app has no published host port and is not attached to
-the production proxy or database network. Test database credentials are
-local-only placeholders; the mail sink cannot send to real recipients.
+The test command starts a one-off app with the `portfolio-test` Compose profile,
+runs the HTTP tests inside the app container, then removes the test container.
+The test app has no published host port and is not attached to the production
+proxy or database network.
 
-The checks cover the public health response, server-rendered homepage and
-metadata, an isolated MySQL fixture round-trip, and a test SMTP message captured
-by Mailpit. The app itself does not yet use a database or send email; later
-account and mail features should be tested through this same isolated setup.
+The checks cover the public health response, server-rendered public pages, and
+the basic sign-in/session flow against an isolated MySQL database.

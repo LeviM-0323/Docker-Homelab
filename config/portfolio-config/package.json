@@ -6,7 +6,6 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "import:legacy": "node scripts/import-legacy-data.mjs",
     "typecheck": "tsc --noEmit",
     "test:e2e": "node tests/run-staging-tests.mjs"
   },

@@ -1,73 +1,50 @@
-import { randomBytes, createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { createPool, type Pool, type RowDataPacket } from "mysql2/promise";
 
 const sessionLifetimeSeconds = 60 * 60 * 24;
+const dummyPasswordHash = bcrypt.hash("invalid-login-password", 10);
 const sessionTable = `
   CREATE TABLE IF NOT EXISTS portfolio_sessions (
     token_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
-    legacy_id BIGINT UNSIGNED NOT NULL,
+    user_id INT UNSIGNED NOT NULL,
     expires_at DATETIME(6) NOT NULL,
     created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     INDEX portfolio_sessions_expires_at (expires_at)
   )
 `;
 
-interface LegacyAccount extends RowDataPacket {
-  legacy_id: number;
+interface UserRow extends RowDataPacket {
+  id: number;
   username: string;
   email: string;
-  password_hash: string;
-  email_verified: number;
-  password_reset_required: number;
+  password: string;
 }
 
-interface AuthenticatedAccount extends RowDataPacket {
-  legacy_id: number;
-  username: string;
-  email: string;
-}
-
-let pool: Pool | undefined;
-let sessionSchemaReady: Promise<void> | undefined;
-let dummyPasswordHash: Promise<string> | undefined;
-
-export interface PublicAccount {
+interface SessionUserRow extends RowDataPacket {
   id: number;
   username: string;
   email: string;
 }
 
-export function getSessionCookieName() {
-  return process.env.NODE_ENV === "production"
-    ? "__Host-portfolio_session"
-    : "portfolio_session";
+export interface Account {
+  id: number;
+  username: string;
+  email: string;
 }
 
-export function getSessionLifetimeSeconds() {
-  return sessionLifetimeSeconds;
-}
+let pool: Pool | undefined;
+let sessionTableReady: Promise<void> | undefined;
 
-function getPool() {
+function database() {
   if (!pool) {
-    const databaseUrl = process.env.DATABASE_URL;
-    if (!databaseUrl) {
-      throw new Error("DATABASE_URL is required for authentication.");
-    }
-
-    let parsedUrl: URL;
-    try {
-      parsedUrl = new URL(databaseUrl);
-    } catch {
-      throw new Error("DATABASE_URL is not a valid MySQL URL.");
-    }
-
-    if (parsedUrl.protocol !== "mysql:" || !parsedUrl.hostname) {
-      throw new Error("DATABASE_URL must identify a MySQL database.");
+    const url = process.env.DATABASE_URL;
+    if (!url) {
+      throw new Error("DATABASE_URL is required for account access.");
     }
 
     pool = createPool({
-      uri: databaseUrl,
+      uri: url,
       connectionLimit: 5,
       waitForConnections: true,
       queueLimit: 10,
@@ -78,107 +55,112 @@ function getPool() {
 }
 
 async function ensureSessionTable() {
-  sessionSchemaReady ??= getPool()
+  sessionTableReady ??= database()
     .execute(sessionTable)
     .then(() => undefined)
     .catch((error: unknown) => {
-      sessionSchemaReady = undefined;
+      sessionTableReady = undefined;
       throw error;
     });
-  await sessionSchemaReady;
+  await sessionTableReady;
 }
 
-function isSupportedPasswordHash(value: string) {
-  return /^\$2[aby]\$(?:0[4-9]|[12]\d|3[01])\$[./A-Za-z0-9]{53}$/.test(value);
-}
-
-function getDummyPasswordHash() {
-  dummyPasswordHash ??= bcrypt.hash(randomBytes(32).toString("hex"), 10);
-  return dummyPasswordHash;
-}
-
-function hashSessionToken(token: string) {
+function sessionHash(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
-export async function authenticate(identifier: string, password: string) {
-  const database = getPool();
-  const [accounts] = await database.execute<LegacyAccount[]>(
-    `SELECT legacy_id, username, email, password_hash, email_verified, password_reset_required
-       FROM legacy_import_accounts
+function accountFromRow(row: UserRow | SessionUserRow): Account {
+  return {
+    id: row.id,
+    username: row.username,
+    email: row.email,
+  };
+}
+
+export function sessionCookieName() {
+  return process.env.NODE_ENV === "production"
+    ? "__Host-levi_session"
+    : "levi_session";
+}
+
+export async function signIn(identifier: string, password: string) {
+  const [rows] = await database().execute<UserRow[]>(
+    `SELECT id, username, email, password
+       FROM users
       WHERE username = ? OR email = ?
-      LIMIT 2`,
+      LIMIT 1`,
     [identifier, identifier],
   );
-  const account = accounts.length === 1 ? accounts[0] : undefined;
-  const validHash =
-    account && isSupportedPasswordHash(account.password_hash)
-      ? account.password_hash.replace(/^\$2y\$/, "$2b$")
-      : await getDummyPasswordHash();
-  const passwordMatches = await bcrypt.compare(password, validHash);
+  const user = rows[0];
+  const matches = user
+    ? await bcrypt.compare(password, user.password)
+    : await bcrypt.compare(password, await dummyPasswordHash);
 
-  if (
-    !account ||
-    !isSupportedPasswordHash(account.password_hash) ||
-    account.email_verified !== 1 ||
-    account.password_reset_required !== 0 ||
-    !passwordMatches
-  ) {
+  if (!user || !matches) {
     return null;
   }
 
-  return {
-    id: account.legacy_id,
-    username: account.username,
-    email: account.email,
-  } satisfies PublicAccount;
+  return accountFromRow(user);
 }
 
-export async function createSession(accountId: number) {
+export async function createSession(userId: number) {
   await ensureSessionTable();
   const token = randomBytes(32).toString("base64url");
-  await getPool().execute(
+  await database().execute(
     "DELETE FROM portfolio_sessions WHERE expires_at <= UTC_TIMESTAMP(6)",
   );
-  await getPool().execute(
-    `INSERT INTO portfolio_sessions (token_hash, legacy_id, expires_at)
+  await database().execute(
+    `INSERT INTO portfolio_sessions (token_hash, user_id, expires_at)
      VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(6), INTERVAL ? SECOND))`,
-    [hashSessionToken(token), accountId, sessionLifetimeSeconds],
+    [sessionHash(token), userId, sessionLifetimeSeconds],
   );
   return token;
 }
 
-export async function getAuthenticatedAccount(token: string | undefined) {
+export async function deleteSession(token: string | undefined) {
+  if (!token) {
+    return;
+  }
+  await ensureSessionTable();
+  await database().execute(
+    "DELETE FROM portfolio_sessions WHERE token_hash = ?",
+    [sessionHash(token)],
+  );
+}
+
+export async function accountFromSession(token: string | undefined) {
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) {
     return null;
   }
 
   await ensureSessionTable();
-  const [accounts] = await getPool().execute<AuthenticatedAccount[]>(
-    `SELECT account.legacy_id, account.username, account.email
-       FROM portfolio_sessions AS session
-       JOIN legacy_import_accounts AS account
-         ON account.legacy_id = session.legacy_id
-      WHERE session.token_hash = ?
-        AND session.expires_at > UTC_TIMESTAMP(6)
-        AND account.email_verified = 1
-        AND account.password_reset_required = 0
+  const [rows] = await database().execute<SessionUserRow[]>(
+    `SELECT users.id, users.username, users.email
+       FROM portfolio_sessions
+       JOIN users ON users.id = portfolio_sessions.user_id
+      WHERE portfolio_sessions.token_hash = ?
+        AND portfolio_sessions.expires_at > UTC_TIMESTAMP(6)
       LIMIT 1`,
-    [hashSessionToken(token)],
+    [sessionHash(token)],
   );
-  const account = accounts[0];
-
-  return account
-    ? {
-        id: account.legacy_id,
-        username: account.username,
-        email: account.email,
-      } satisfies PublicAccount
-    : null;
+  return rows[0] ? accountFromRow(rows[0]) : null;
 }
 
-export function serializeSessionCookie(token: string) {
-  const cookieName = getSessionCookieName();
+export function sessionCookie(token: string) {
   const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-  return `${cookieName}=${token}; Max-Age=${sessionLifetimeSeconds}; Path=/; HttpOnly; SameSite=Lax${secure}`;
+  return `${sessionCookieName()}=${token}; Max-Age=${sessionLifetimeSeconds}; Path=/; HttpOnly; SameSite=Lax${secure}`;
+}
+
+export function clearedSessionCookie() {
+  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+  return `${sessionCookieName()}=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax${secure}`;
+}
+
+export function accountToken(request: Request) {
+  const prefix = `${sessionCookieName()}=`;
+  return (request.headers.get("cookie") ?? "")
+    .split(";")
+    .map((cookie) => cookie.trim())
+    .find((cookie) => cookie.startsWith(prefix))
+    ?.slice(prefix.length);
 }

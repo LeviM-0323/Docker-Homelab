@@ -15,6 +15,7 @@ export function SubpageHeader() {
         <a href="/">Home</a>
         <a href="/contact">Contact</a>
         <a href="/resume">Resume</a>
+        <a href="/login">Sign in</a>
       </nav>
     </header>
   );
