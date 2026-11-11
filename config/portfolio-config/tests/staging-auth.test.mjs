@@ -5,6 +5,7 @@ import test from "node:test";
 
 const baseUrl = "http://127.0.0.1:3000";
 const password = "staging-password";
+const targetPassword = "target-password";
 
 async function login(identifier, submittedPassword = password) {
   return fetch(`${baseUrl}/api/auth/login`, {
@@ -25,6 +26,7 @@ function cookieFrom(response) {
 test("a user can sign in and reach the protected account page", async () => {
   const database = await mysql.createConnection(process.env.DATABASE_URL);
   const hash = await bcrypt.hash(password, 10);
+  const targetHash = await bcrypt.hash(targetPassword, 10);
 
   try {
     await database.execute(
@@ -39,7 +41,7 @@ test("a user can sign in and reach the protected account page", async () => {
       `INSERT INTO users (id, username, email, password)
        VALUES (9001, 'staging-user', 'staging@example.test', ?)
        ON DUPLICATE KEY UPDATE password = VALUES(password)`,
-      [hash],
+      [targetHash],
     );
     await database.execute(
       `INSERT INTO users (id, username, email, password)
@@ -48,7 +50,7 @@ test("a user can sign in and reach the protected account page", async () => {
       [hash],
     );
 
-    const response = await login("staging@example.test");
+    const response = await login("staging@example.test", targetPassword);
     assert.equal(response.status, 200);
     const cookie = cookieFrom(response);
 
@@ -78,7 +80,44 @@ test("a user can sign in and reach the protected account page", async () => {
     assert.match(await adminAccountPage.text(), /href="\/admin">Open admin page/);
     const adminPage = await fetch(`${baseUrl}/admin`, { headers: { cookie: adminCookie } });
     assert.equal(adminPage.status, 200);
-    assert.match(await adminPage.text(), /The controls/);
+    const adminHtml = await adminPage.text();
+    assert.match(adminHtml, /The controls/);
+    assert.match(adminHtml, /Account management|Accounts/);
+
+    const ordinaryUpdate = await fetch(`${baseUrl}/api/admin/accounts/9002`, {
+      method: "PUT",
+      headers: { cookie, "content-type": "application/json" },
+      body: JSON.stringify({ email: "changed@example.test" }),
+    });
+    assert.equal(ordinaryUpdate.status, 403);
+
+    const update = await fetch(`${baseUrl}/api/admin/accounts/9001`, {
+      method: "PUT",
+      headers: { cookie: adminCookie, "content-type": "application/json" },
+      body: JSON.stringify({ email: "changed@example.test" }),
+    });
+    assert.equal(update.status, 200);
+    assert.deepEqual(await update.json(), {
+      id: 9001,
+      username: "staging-user",
+      email: "changed@example.test",
+    });
+
+    const wrongPasswordDelete = await fetch(`${baseUrl}/api/admin/accounts/9001`, {
+      method: "DELETE",
+      headers: { cookie: adminCookie, "content-type": "application/json" },
+      body: JSON.stringify({ password: "wrong-password" }),
+    });
+    assert.equal(wrongPasswordDelete.status, 401);
+
+    const deleteAccount = await fetch(`${baseUrl}/api/admin/accounts/9001`, {
+      method: "DELETE",
+      headers: { cookie: adminCookie, "content-type": "application/json" },
+      body: JSON.stringify({ password }),
+    });
+    assert.equal(deleteAccount.status, 204);
+    const deletedLogin = await login("changed@example.test", targetPassword);
+    assert.equal(deletedLogin.status, 401);
 
     const logout = await fetch(`${baseUrl}/api/auth/logout`, {
       method: "POST",

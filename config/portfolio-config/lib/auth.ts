@@ -27,6 +27,12 @@ interface SessionUserRow extends RowDataPacket {
   email: string;
 }
 
+interface AccountRow extends RowDataPacket {
+  id: number;
+  username: string;
+  email: string;
+}
+
 export interface Account {
   id: number;
   username: string;
@@ -144,6 +150,54 @@ export async function accountFromSession(token: string | undefined) {
     [sessionHash(token)],
   );
   return rows[0] ? accountFromRow(rows[0]) : null;
+}
+
+export function isAdmin(account: Account) {
+  return account.username.toLowerCase() === "admin";
+}
+
+export async function accountById(id: number) {
+  const [rows] = await database().execute<AccountRow[]>(
+    "SELECT id, username, email FROM users WHERE id = ? LIMIT 1",
+    [id],
+  );
+  return rows[0] ? accountFromRow(rows[0]) : null;
+}
+
+export async function listAccounts() {
+  const [rows] = await database().execute<AccountRow[]>(
+    "SELECT id, username, email FROM users ORDER BY id",
+  );
+  return rows.map(accountFromRow);
+}
+
+export async function updateAccount(
+  id: number,
+  details: { email: string },
+) {
+  await database().execute(
+    "UPDATE users SET email = ? WHERE id = ?",
+    [details.email, id],
+  );
+  return accountById(id);
+}
+
+export async function deleteAccount(
+  adminId: number,
+  accountId: number,
+  password: string,
+) {
+  const [rows] = await database().execute<UserRow[]>(
+    "SELECT password FROM users WHERE id = ? LIMIT 1",
+    [adminId],
+  );
+  if (!rows[0] || !(await bcrypt.compare(password, rows[0].password))) {
+    return false;
+  }
+
+  await database().execute("DELETE FROM portfolio_sessions WHERE user_id = ?", [accountId]);
+  await database().execute("DELETE FROM users WHERE id = ?", [accountId]);
+  return true;
 }
 
 export function sessionCookie(token: string) {
