@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SubpageFooter, SubpageHeader } from "../_components/subpage-chrome";
+import { ContactForm } from "./contact-form";
 
 export const metadata: Metadata = {
   title: "Contact Levi McLean",
@@ -43,6 +44,8 @@ export default function ContactPage() {
             </dd>
           </div>
         </dl>
+        <h2 className="contact-form-heading">Send a message</h2>
+        <ContactForm />
         <p className="route-backlink">
           Looking for my background?{" "}
           <a href="/resume">Visit the resume page.</a>

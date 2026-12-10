@@ -73,6 +73,53 @@ test("the established contact page is available over HTTP", async () => {
   assert.match(html, /href="tel:\+15195351398"/);
   assert.match(html, /href="mailto:levi@levimclean\.world"/);
   assert.match(html, /href="https:\/\/github\.com\/LeviM-0323"/);
+  assert.match(html, /id="contact-name"/);
+  assert.match(html, /id="contact-email"/);
+  assert.match(html, /id="contact-message"/);
+});
+
+test("the contact form validates input and delivers messages to the test mail sink", async () => {
+  const inboxBefore = await fetch("http://portfolio-mailpit:8025/api/v1/messages");
+  assert.equal(inboxBefore.status, 200);
+  const previousIds = new Set((await inboxBefore.json()).messages?.map((item) => item.ID));
+
+  const invalid = await fetch(`${baseUrl}/api/contact`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      name: "Test Sender",
+      email: "not-an-email",
+      message: "This should not be sent.",
+    }),
+  });
+  assert.equal(invalid.status, 400);
+
+  const email = `contact-${Date.now()}@example.test`;
+  const message = "I would like to discuss a project.";
+  const response = await fetch(`${baseUrl}/api/contact`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ name: "Test Sender", email, message }),
+  });
+  assert.equal(response.status, 200);
+  assert.doesNotMatch(await response.text(), new RegExp(email));
+
+  const inbox = await fetch("http://portfolio-mailpit:8025/api/v1/messages");
+  assert.equal(inbox.status, 200);
+  const inboxBody = await inbox.json();
+  const newMessages = inboxBody.messages?.filter((item) => !previousIds.has(item.ID)) ?? [];
+  assert.equal(newMessages.length, 1);
+  const delivered = newMessages.find((item) =>
+    item.To?.some((recipient) => recipient.Address === "portfolio-owner@example.test") &&
+    item.Subject === "Website contact form",
+  );
+  assert.ok(delivered);
+
+  const detail = await fetch(`http://portfolio-mailpit:8025/api/v1/message/${delivered.ID}`);
+  assert.equal(detail.status, 200);
+  const detailBody = await detail.json();
+  assert.match(JSON.stringify(detailBody), new RegExp(email));
+  assert.match(JSON.stringify(detailBody), new RegExp(message.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
 });
 
 test("the established resume page is available over HTTP", async () => {

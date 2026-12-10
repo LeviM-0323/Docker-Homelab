@@ -170,6 +170,14 @@ services:
     environment:
       NEXT_TELEMETRY_DISABLED: "1"
       DATABASE_URL: ${PORTFOLIO_DATABASE_URL:-}
+      SMTP_HOST: ${PORTFOLIO_SMTP_HOST:-}
+      SMTP_PORT: ${PORTFOLIO_SMTP_PORT:-587}
+      SMTP_SECURE: ${PORTFOLIO_SMTP_SECURE:-false}
+      SMTP_USERNAME: ${PORTFOLIO_SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${PORTFOLIO_SMTP_PASSWORD:-}
+      SMTP_FROM: ${PORTFOLIO_SMTP_FROM:-noreply@levimclean.world}
+      CONTACT_EMAIL: ${PORTFOLIO_CONTACT_EMAIL:-levi@levimclean.world}
+      APP_BASE_URL: https://levimclean.world
       VIRTUAL_HOST: "levimclean.world"
       VIRTUAL_PORT: "3000"
       LETSENCRYPT_HOST: "levimclean.world"
@@ -206,6 +214,8 @@ services:
       SMTP_HOST: portfolio-mailpit
       SMTP_PORT: "1025"
       SMTP_SECURE: "false"
+      SMTP_FROM: portfolio@example.test
+      CONTACT_EMAIL: portfolio-owner@example.test
     expose:
       - "3000"
     volumes:

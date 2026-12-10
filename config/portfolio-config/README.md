@@ -26,6 +26,14 @@ Compose reports container readiness from `/api/health`. Set
 the `portfolio_sessions` table on first account access; the existing `users`
 table must already be present.
 
+The contact form and account-verification messages use SMTP configured through
+`PORTFOLIO_SMTP_HOST`, `PORTFOLIO_SMTP_PORT`, `PORTFOLIO_SMTP_SECURE`,
+`PORTFOLIO_SMTP_USERNAME`, `PORTFOLIO_SMTP_PASSWORD`, and
+`PORTFOLIO_SMTP_FROM`. Set `PORTFOLIO_CONTACT_EMAIL` to the contact-form
+recipient. SMTP credentials are passed only to the server container. The
+staging test profile routes mail to Mailpit and uses a non-deliverable test
+recipient.
+
 ## Local development
 
 Use Node.js 20.9 or newer:

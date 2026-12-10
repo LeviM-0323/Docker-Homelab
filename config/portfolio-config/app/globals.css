@@ -614,6 +614,26 @@ h1 {
   outline-offset: 2px;
 }
 
+.login-form textarea {
+  width: 100%;
+  min-height: 10rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  background: #fffdf8;
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+}
+
+.login-form textarea:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+
+.contact-form-heading {
+  margin: 3rem 0 1rem;
+}
+
 .login-form button {
   justify-self: start;
   margin-top: 1rem;
@@ -629,6 +649,11 @@ h1 {
 .login-error {
   margin: 0.6rem 0 0;
   color: var(--red-dark);
+}
+
+.login-success {
+  margin: 0.6rem 0 0;
+  color: #38543b;
 }
 
 .route-backlink {
