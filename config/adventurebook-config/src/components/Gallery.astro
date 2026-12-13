@@ -1,5 +1,22 @@
 ---
-const { items } = Astro.props;
+import { getImage, Picture } from 'astro:assets';
+
+const { items: sourceItems } = Astro.props;
+const items = await Promise.all(
+  sourceItems.map(async (item) => {
+    if (item.kind !== 'photo' || !item.src) return item;
+
+    const widths = [...new Set([360, 640, 960, item.src.width].filter((width) => width <= item.src.width))];
+    const fullImage = await getImage({
+      src: item.src,
+      width: Math.min(item.src.width, 1600),
+      format: 'webp',
+      quality: 85,
+    });
+
+    return { ...item, fullSrc: fullImage.src, widths };
+  }),
+);
 ---
 
 <div class="gallery-grid">
@@ -37,11 +54,12 @@ const { items } = Astro.props;
             aria-label={`Open ${item.caption || item.alt} in lightbox`}
           >
             {item.src ? (
-              <img
+              <Picture
                 src={item.src}
-                srcset={item.srcSet || undefined}
+                widths={item.widths}
                 sizes="(min-width: 70rem) 33vw, (min-width: 48rem) 50vw, calc(100vw - 2rem)"
                 alt={item.alt}
+                formats={['avif', 'webp']}
                 loading="lazy"
                 decoding="async"
               />

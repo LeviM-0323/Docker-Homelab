@@ -195,6 +195,10 @@ h2 {
     repeating-linear-gradient(135deg, #fff5f6 0 14px, #fcecef 14px 28px);
 }
 
+.featured-frame picture {
+  display: block;
+}
+
 .featured-placeholder {
   font-size: 0.8rem;
   font-weight: 700;
@@ -263,6 +267,10 @@ h2 {
   border: 0;
   background: transparent;
   cursor: zoom-in;
+}
+
+.gallery-trigger picture {
+  display: block;
 }
 
 .gallery-trigger img,

@@ -1,4 +1,5 @@
 ---
+import { Picture } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { siteContent } from '../data/site-content.js';
 import '../styles/global.css';
@@ -14,12 +15,13 @@ import '../styles/global.css';
     <section class="featured-frame" aria-label="Featured photograph">
       {
         siteContent.featuredPhoto.src ? (
-          <img
+          <Picture
             src={siteContent.featuredPhoto.src}
-            srcset={siteContent.featuredPhoto.srcSet || undefined}
+            widths={[540, 800, 1080, siteContent.featuredPhoto.src.width]}
             sizes="(min-width: 70rem) 54rem, calc(100vw - 2rem)"
             alt={siteContent.featuredPhoto.alt}
-            fetchpriority="high"
+            formats={['avif', 'webp']}
+            priority
           />
         ) : (
           <div class="featured-placeholder" role="img" aria-label={siteContent.featuredPhoto.alt}>

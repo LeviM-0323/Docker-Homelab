@@ -1,9 +1,9 @@
+import photoPlaceholder from '../assets/photo-placeholder.png';
+
 export const galleryItems = [
   {
     kind: 'photo',
-    src: '',
-    srcSet: '',
-    fullSrc: '',
+    src: photoPlaceholder,
     alt: '[PHOTO ALT TEXT]',
     caption: '[PHOTO CAPTION]',
     date: '',
@@ -11,8 +11,6 @@ export const galleryItems = [
   {
     kind: 'photo',
     src: '',
-    srcSet: '',
-    fullSrc: '',
     alt: '[PHOTO 02 ALT TEXT]',
     caption: '[PHOTO CAPTION 02]',
     date: '[DATE]',
@@ -20,8 +18,6 @@ export const galleryItems = [
   {
     kind: 'photo',
     src: '',
-    srcSet: '',
-    fullSrc: '',
     alt: '[PHOTO 03 ALT TEXT]',
     caption: '',
     date: '',

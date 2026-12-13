@@ -52,3 +52,23 @@ test('gallery layout fits a narrow iPhone-sized viewport', async ({ page }) => {
   expect(documentWidth).toBeLessThanOrEqual(375);
   await expect(page.getByRole('heading', { name: 'Gallery' })).toBeVisible();
 });
+
+test('local photographs are optimized into responsive formats', async ({ page }) => {
+  await page.goto('/');
+  const featuredPicture = page.locator('.featured-frame picture');
+  await expect(featuredPicture.locator('source[type="image/avif"]')).toHaveAttribute(
+    'srcset',
+    /\d+w/,
+  );
+  const featuredImage = featuredPicture.locator('img');
+  await expect(featuredImage).toHaveAttribute('src', /\S+/);
+  await expect(featuredImage).toHaveAttribute('fetchpriority', 'high');
+
+  await page.goto('/gallery/');
+  const galleryPicture = page.locator('.gallery-card picture').first();
+  await expect(galleryPicture.locator('source[type="image/avif"]')).toHaveAttribute(
+    'srcset',
+    /\d+w/,
+  );
+  await expect(galleryPicture.locator('img')).toHaveAttribute('loading', 'lazy');
+});
