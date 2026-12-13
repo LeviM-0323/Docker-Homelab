@@ -202,6 +202,18 @@ services:
       - proxy
       - db_network
 
+  adventurebook:
+    build:
+      context: ./config/adventurebook-config
+    image: adventurebook:latest
+    container_name: adventurebook
+    mem_limit: 128M
+    ports:
+      - "127.0.0.1:4174:80"
+    restart: unless-stopped
+    networks:
+      - proxy
+
   portfolio-e2e:
     profiles:
       - portfolio-test
