@@ -1,0 +1,90 @@
+---
+const { items } = Astro.props;
+---
+
+<div class="gallery-grid">
+  {
+    items.map((item, index) => (
+      <figure class="gallery-card">
+        {item.kind === 'video' ? (
+          item.src ? (
+            <video
+              class="gallery-video"
+              controls
+              preload="metadata"
+              playsinline
+              poster={item.poster || undefined}
+              aria-label={item.alt}
+            >
+              <source src={item.src} type="video/mp4" />
+              Your browser does not support embedded video.
+            </video>
+          ) : (
+            <div class="gallery-placeholder video-placeholder" role="img" aria-label={item.alt}>
+              <span>[GALLERY VIDEO]</span>
+            </div>
+          )
+        ) : (
+          <button
+            class="gallery-trigger"
+            type="button"
+            data-lightbox-trigger
+            data-index={index}
+            data-src={item.fullSrc || item.src}
+            data-alt={item.alt}
+            data-caption={item.caption || ''}
+            data-date={item.date || ''}
+            aria-label={`Open ${item.caption || item.alt} in lightbox`}
+          >
+            {item.src ? (
+              <img
+                src={item.src}
+                srcset={item.srcSet || undefined}
+                sizes="(min-width: 70rem) 33vw, (min-width: 48rem) 50vw, calc(100vw - 2rem)"
+                alt={item.alt}
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <span class="gallery-placeholder" role="img" aria-label={item.alt}>
+                <span>[PHOTO {String(index + 1).padStart(2, '0')}]</span>
+              </span>
+            )}
+          </button>
+        )}
+        {(item.caption || item.date) && (
+          <figcaption class="gallery-caption">
+            {item.caption && <span>{item.caption}</span>}
+            {item.date && <span class="gallery-date">{item.date}</span>}
+          </figcaption>
+        )}
+      </figure>
+    ))
+  }
+</div>
+
+<dialog class="lightbox" data-lightbox aria-labelledby="lightbox-caption">
+  <div class="lightbox-toolbar">
+    <button class="lightbox-close" type="button" data-lightbox-close aria-label="Close image viewer">
+      Close
+    </button>
+  </div>
+  <div class="lightbox-stage">
+    <img data-lightbox-image alt="" hidden />
+    <div class="gallery-placeholder lightbox-placeholder" data-lightbox-placeholder hidden>
+      <span></span>
+    </div>
+  </div>
+  <div class="lightbox-details">
+    <button class="lightbox-step" type="button" data-lightbox-previous aria-label="Previous item">
+      Previous
+    </button>
+    <div class="lightbox-caption">
+      <p id="lightbox-caption" data-lightbox-caption></p>
+      <p class="gallery-date" data-lightbox-date hidden></p>
+    </div>
+    <button class="lightbox-step" type="button" data-lightbox-next aria-label="Next item">
+      Next
+    </button>
+  </div>
+</dialog>

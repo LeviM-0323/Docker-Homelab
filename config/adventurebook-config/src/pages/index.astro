@@ -1,0 +1,32 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { siteContent } from '../data/site-content.js';
+import '../styles/global.css';
+---
+
+<SiteLayout title="Home">
+  <main id="main-content" class="page-shell">
+    <header class="home-intro">
+      <p class="eyebrow">Digital scrapbook</p>
+      <h1>{siteContent.title}</h1>
+      <p class="home-message">{siteContent.homeMessage}</p>
+    </header>
+    <section class="featured-frame" aria-label="Featured photograph">
+      {
+        siteContent.featuredPhoto.src ? (
+          <img
+            src={siteContent.featuredPhoto.src}
+            srcset={siteContent.featuredPhoto.srcSet || undefined}
+            sizes="(min-width: 70rem) 54rem, calc(100vw - 2rem)"
+            alt={siteContent.featuredPhoto.alt}
+            fetchpriority="high"
+          />
+        ) : (
+          <div class="featured-placeholder" role="img" aria-label={siteContent.featuredPhoto.alt}>
+            [FEATURED PHOTO]
+          </div>
+        )
+      }
+    </section>
+  </main>
+</SiteLayout>

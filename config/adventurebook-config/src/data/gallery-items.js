@@ -1,0 +1,36 @@
+export const galleryItems = [
+  {
+    kind: 'photo',
+    src: '',
+    srcSet: '',
+    fullSrc: '',
+    alt: '[PHOTO ALT TEXT]',
+    caption: '[PHOTO CAPTION]',
+    date: '',
+  },
+  {
+    kind: 'photo',
+    src: '',
+    srcSet: '',
+    fullSrc: '',
+    alt: '[PHOTO 02 ALT TEXT]',
+    caption: '[PHOTO CAPTION 02]',
+    date: '[DATE]',
+  },
+  {
+    kind: 'photo',
+    src: '',
+    srcSet: '',
+    fullSrc: '',
+    alt: '[PHOTO 03 ALT TEXT]',
+    caption: '',
+    date: '',
+  },
+  {
+    kind: 'video',
+    src: '',
+    alt: '[GALLERY VIDEO DESCRIPTION]',
+    caption: '[VIDEO CAPTION]',
+    date: '',
+  },
+];

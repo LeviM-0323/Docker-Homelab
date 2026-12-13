@@ -1,0 +1,20 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Gallery from '../../components/Gallery.astro';
+import { galleryItems } from '../../data/gallery-items.js';
+import '../../styles/global.css';
+---
+
+<SiteLayout title="Gallery">
+  <main id="main-content" class="page-shell">
+    <header class="page-heading">
+      <p class="eyebrow">Photographs and video</p>
+      <h1>Gallery</h1>
+    </header>
+    <Gallery items={galleryItems} />
+  </main>
+</SiteLayout>
+
+<script>
+  import '../../scripts/lightbox.js';
+</script>

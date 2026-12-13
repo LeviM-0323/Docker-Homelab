@@ -5,6 +5,7 @@ config/
 !config/
 config/*
 !config/portfolio-config/
+!config/adventurebook-config/
 config/portfolio-config/*
 !config/portfolio-config/app/
 !config/portfolio-config/app/**

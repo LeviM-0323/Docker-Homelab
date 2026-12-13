@@ -1,0 +1,37 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { videoContent } from '../../data/video-content.js';
+import '../../styles/global.css';
+---
+
+<SiteLayout title="Video">
+  <main id="main-content" class="page-shell">
+    <header class="page-heading">
+      <p class="eyebrow">Owner-supplied video</p>
+      <h1>Video</h1>
+      <p>{videoContent.introduction}</p>
+    </header>
+    <section class="video-panel" aria-label="Owner-supplied video">
+      {
+        videoContent.src ? (
+          <>
+            <video class="feature-video" controls preload="metadata" playsinline>
+              <source src={videoContent.src} type="video/mp4" />
+              Your browser does not support embedded video.
+            </video>
+            <a class="download-link" href={videoContent.src} download={videoContent.downloadName}>
+              Download video
+            </a>
+          </>
+        ) : (
+          <div class="video-empty-state">
+            <div class="gallery-placeholder" role="img" aria-label="[VIDEO FILE]">
+              <span>[VIDEO FILE]</span>
+            </div>
+            <p>Add the video file path to the local video content entry to enable playback and download.</p>
+          </div>
+        )
+      }
+    </section>
+  </main>
+</SiteLayout>

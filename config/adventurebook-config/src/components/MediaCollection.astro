@@ -1,0 +1,73 @@
+---
+const { songs, screenMedia } = Astro.props;
+---
+
+<div class="media-collection">
+  <section class="media-section" aria-labelledby="songs-heading">
+    <h2 id="songs-heading">Songs</h2>
+    <div class="media-grid">
+      {
+        songs.map((song) => (
+          <article class="media-card">
+            {
+              song.artworkSrc ? (
+                <img
+                  class="media-art"
+                  src={song.artworkSrc}
+                  alt={song.artworkAlt}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <div class="media-art" aria-hidden="true">
+                  <span>[ALBUM ART]</span>
+                </div>
+              )
+            }
+            <div class="media-copy">
+              <p class="eyebrow">Song</p>
+              <h3>{song.title}</h3>
+              <p class="media-meta">{song.artist}</p>
+              {song.description && <p>{song.description}</p>}
+              {song.spotifyEmbedUrl && (
+                <iframe
+                  src={song.spotifyEmbedUrl}
+                  title={`Spotify player for ${song.title}`}
+                  loading="lazy"
+                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                />
+              )}
+              {song.url && (
+                <a href={song.url} target="_blank" rel="noopener noreferrer">
+                  Open song link
+                </a>
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="media-section" aria-labelledby="screen-media-heading">
+    <h2 id="screen-media-heading">Movies and television</h2>
+    <div class="media-grid">
+      {
+        screenMedia.map((item) => (
+          <article class="media-card media-card-compact">
+            <div class="media-copy">
+              <p class="eyebrow">{item.kind}</p>
+              <h3>{item.title}</h3>
+              {item.description && <p>{item.description}</p>}
+              {item.url && (
+                <a href={item.url} target="_blank" rel="noopener noreferrer">
+                  Open media link
+                </a>
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</div>
