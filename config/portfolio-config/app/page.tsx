@@ -33,9 +33,10 @@ export default function HomePage() {
           <a href="#about">About</a>
           <a href="#toolbox">Toolbox</a>
           <a href="#workbench">Workbench</a>
+          <a href="/login">Sign in</a>
         </nav>
-        <a className="header-contact" href="/login">
-          Log in <span aria-hidden="true">↗</span>
+        <a className="header-contact" href="#about">
+          Enter my world <span aria-hidden="true">↘</span>
         </a>
       </header>
 
@@ -44,13 +45,13 @@ export default function HomePage() {
           <div className="hero-copy">
             <p className="overline">
               <span className="live-mark" aria-hidden="true" />
-              A personal site, still under construction
+              Welcome to Levi McLean&apos;s world
             </p>
             <h1 id="hero-title">Curious by nature. Building things to find out.</h1>
             <p className="hero-intro">
-              I&apos;m Levi. I like learning by building: writing software,
-              wiring services together, and following a question until it turns
-              into something functional.
+              I&apos;m Levi. This is my little corner of the internet: a
+              workbench for software, homelab experiments, and whatever
+              question I&apos;m following next.
             </p>
             <div className="hero-actions">
               <a className="button-link" href="#workbench">
@@ -101,9 +102,9 @@ export default function HomePage() {
             </p>
             <p>
               This site started as a way to practice PHP, JavaScript, and SCSS
-              while I was studying at Fanshawe. It grew into a place to learn
-              how the pieces fit together—from a page in the browser to the
-              services running behind it.
+              while I was studying at Fanshawe. It grew into my own small
+              world online: a place to learn how the pieces fit together,
+              from a page in the browser to the services running behind it.
             </p>
           </div>
         </section>
@@ -141,7 +142,7 @@ export default function HomePage() {
               01
             </div>
             <div>
-              <p className="project-kicker">THE THING YOU&apos;RE ON</p>
+              <p className="project-kicker">YOU&apos;RE IN MY WORLD</p>
               <h3>This website, rebuilt one piece at a time.</h3>
               <p>
                 It began in PHP and PicoCSS. Now it&apos;s moving to React and

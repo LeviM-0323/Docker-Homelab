@@ -57,4 +57,5 @@ The test app has no published host port and is not attached to the production
 proxy or database network.
 
 The checks cover the public health response, server-rendered public pages, and
-the basic sign-in/session flow against an isolated MySQL database.
+the sign-in, registration, email-verification, and session flows against an
+isolated MySQL database and Mailpit test mail sink.

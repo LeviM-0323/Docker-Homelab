@@ -16,6 +16,9 @@ export default function LoginPage() {
         <h1 className="route-title">Sign in</h1>
         <p className="route-intro">The front door for the parts of this site that are just for me.</p>
         <LoginForm />
+        <p className="route-backlink">
+          New here? <a href="/register">Create an account</a>
+        </p>
       </main>
       <SubpageFooter />
     </>

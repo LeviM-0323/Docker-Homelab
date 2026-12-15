@@ -1,4 +1,4 @@
-import { createSession, sessionCookie, signIn } from "../../../../lib/auth";
+import { createSession, sessionCookie, signInWithStatus } from "../../../../lib/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,15 +25,21 @@ export async function POST(request: Request) {
   }
 
   try {
-    const account = await signIn(body.identifier.trim(), body.password);
-    if (!account) {
+    const result = await signInWithStatus(body.identifier.trim(), body.password);
+    if (result.status === "invalid") {
       return Response.json(
         { error: "That username or password was not correct." },
         { status: 401, headers: { "Cache-Control": "no-store" } },
       );
     }
+    if (result.status === "unverified") {
+      return Response.json(
+        { error: "Verify your email address before signing in." },
+        { status: 403, headers: { "Cache-Control": "no-store" } },
+      );
+    }
 
-    const token = await createSession(account.id);
+    const token = await createSession(result.account.id);
     return Response.json(
       { ok: true },
       {

@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Levi McLean — Projects & Experiments",
+  title: "Levi McLean's World — Projects & Experiments",
   description:
-    "My personal corner of the internet: projects, tinkering, and notes.",
+    "Levi McLean's little corner of the internet: projects, tinkering, and notes.",
   openGraph: {
-    title: "Levi McLean — Projects & Experiments",
+    title: "Levi McLean's World — Projects & Experiments",
     description:
-      "My personal corner of the internet: projects, tinkering, and notes.",
+      "Levi McLean's little corner of the internet: projects, tinkering, and notes.",
     type: "website",
   },
 };

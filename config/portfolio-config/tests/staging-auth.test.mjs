@@ -149,3 +149,86 @@ test("bad credentials and guest access stay out", async () => {
   assert.equal(protectedAdminPage.status, 307);
   assert.match(protectedAdminPage.headers.get("location") ?? "", /\/login$/);
 });
+
+test("registration requires a delivered, one-use email verification link", async () => {
+  const database = await mysql.createConnection(process.env.DATABASE_URL);
+
+  try {
+    await database.execute(
+      `CREATE TABLE IF NOT EXISTS users (
+        id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        username VARCHAR(191) NOT NULL UNIQUE,
+        email VARCHAR(320) NOT NULL UNIQUE,
+        password VARCHAR(255) NOT NULL
+      )`,
+    );
+
+    const registration = await fetch(`${baseUrl}/api/auth/register`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        username: "verify-me",
+        email: "verify-me@example.test",
+        password: "verification-password",
+      }),
+    });
+    assert.equal(registration.status, 201);
+
+    const beforeVerification = await login("verify-me@example.test", "verification-password");
+    assert.equal(beforeVerification.status, 403);
+
+    const inbox = await fetch("http://portfolio-mailpit:8025/api/v1/messages");
+    assert.equal(inbox.status, 200);
+    const inboxBody = await inbox.json();
+    const message = inboxBody.messages?.find((item) =>
+      item.To?.some((recipient) => recipient.Address === "verify-me@example.test"),
+    );
+    assert.ok(message);
+
+    const detail = await fetch(`http://portfolio-mailpit:8025/api/v1/message/${message.ID}`);
+    assert.equal(detail.status, 200);
+    const detailBody = await detail.json();
+    const text = [
+      detailBody.Text,
+      ...(detailBody.TextBody ? [detailBody.TextBody] : []),
+      ...(detailBody.HTML ? [detailBody.HTML] : []),
+    ].filter(Boolean).join("\n");
+    const link = text.match(/https?:\/\/[^ \r\n]+\/verify\?token=[A-Za-z0-9_-]+/)?.[0];
+    assert.ok(link);
+    const verificationToken = new URL(link).searchParams.get("token");
+    assert.ok(verificationToken);
+
+    const verification = await fetch(
+      `${baseUrl}/api/auth/verify?token=${encodeURIComponent(verificationToken)}`,
+    );
+    assert.equal(verification.status, 200);
+
+    const replay = await fetch(
+      `${baseUrl}/api/auth/verify?token=${encodeURIComponent(verificationToken)}`,
+    );
+    assert.equal(replay.status, 400);
+
+    const afterVerification = await login("verify-me@example.test", "verification-password");
+    assert.equal(afterVerification.status, 200);
+
+    const reserved = await fetch(`${baseUrl}/api/auth/register`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        username: "admin",
+        email: "new-admin@example.test",
+        password: "registration-password",
+      }),
+    });
+    assert.equal(reserved.status, 409);
+  } finally {
+    await database.execute(
+      "DELETE FROM portfolio_sessions WHERE user_id IN (SELECT id FROM users WHERE username = 'verify-me')",
+    );
+    await database.execute(
+      "DELETE FROM portfolio_email_verifications WHERE user_id IN (SELECT id FROM users WHERE username = 'verify-me')",
+    );
+    await database.execute("DELETE FROM users WHERE username = 'verify-me'");
+    await database.end();
+  }
+});
