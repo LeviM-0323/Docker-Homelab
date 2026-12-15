@@ -1,5 +1,5 @@
 export const videoContent = {
   src: '',
-  introduction: '[VIDEO INTRODUCTION]',
+  introduction: 'Something heartfelt I made for you...',
   downloadName: 'adventure-book-video.mp4',
 };

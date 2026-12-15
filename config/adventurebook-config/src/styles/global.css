@@ -217,6 +217,68 @@ h2 {
   box-shadow: var(--shadow);
 }
 
+.adventure-collection {
+  display: grid;
+  gap: clamp(2.5rem, 7vw, 4.5rem);
+}
+
+.adventure-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.adventure-card {
+  min-width: 0;
+  padding: clamp(1.1rem, 3vw, 1.6rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 82%);
+  box-shadow: var(--shadow);
+}
+
+.adventure-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+}
+
+.adventure-card__header time {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.adventure-card > p {
+  margin: 0.85rem 0 0;
+  color: var(--muted);
+}
+
+.adventure-card__images {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.adventure-card__images img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.6rem;
+  object-fit: cover;
+}
+
+.adventure-collection__closing {
+  margin: 0;
+  color: var(--pink-deep);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.35rem, 4vw, 1.8rem);
+  text-align: center;
+}
+
 .placeholder-card {
   display: grid;
   min-height: 12rem;
@@ -467,8 +529,37 @@ img.media-art {
   border-radius: 0.75rem;
 }
 
+.media-copy iframe.spotify-playlist-embed {
+  height: 352px;
+}
+
 .media-card-compact {
   grid-template-columns: 1fr;
+}
+
+.media-card-screen {
+  grid-template-columns: minmax(5rem, 0.35fr) minmax(0, 1fr);
+}
+
+.media-poster {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  object-fit: cover;
+}
+
+.media-poster-placeholder {
+  display: grid;
+  place-items: center;
+  padding: 0.5rem;
+  border-style: dashed;
+  color: var(--pink-deep);
+  background: var(--paper-pink);
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-align: center;
 }
 
 .video-panel {

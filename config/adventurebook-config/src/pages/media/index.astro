@@ -1,0 +1,16 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import MediaCollection from '../../components/MediaCollection.astro';
+import { playlists, screenMedia, songs } from '../../data/media-items.js';
+import '../../styles/global.css';
+---
+
+<SiteLayout title="Media">
+  <main id="main-content" class="page-shell">
+    <header class="page-heading">
+      <p class="eyebrow">Music, movies, and tv that remind me of you :)</p>
+      <h1>Media</h1>
+    </header>
+    <MediaCollection songs={songs} playlists={playlists} screenMedia={screenMedia} />
+  </main>
+</SiteLayout>

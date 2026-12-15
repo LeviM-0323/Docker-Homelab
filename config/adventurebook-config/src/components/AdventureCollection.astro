@@ -1,0 +1,39 @@
+---
+const { items } = Astro.props;
+
+const formatDate = (date) => {
+  const parsedDate = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(parsedDate.getTime())) return date;
+
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(parsedDate);
+};
+---
+
+<section class="adventure-collection" aria-label="Our adventures">
+  <div class="adventure-grid">
+    {
+      items.map((item) => (
+        <article class="adventure-card">
+          <header class="adventure-card__header">
+            <h2>{item.title}</h2>
+            {item.date && <time datetime={item.date}>{formatDate(item.date)}</time>}
+          </header>
+          <p>{item.description}</p>
+          {item.images?.length > 0 && (
+            <div class="adventure-card__images">
+              {item.images.map((image) => (
+                <img src={image.src} alt={image.alt || ''} loading="lazy" decoding="async" />
+              ))}
+            </div>
+          )}
+        </article>
+      ))
+    }
+  </div>
+  <p class="adventure-collection__closing">And many more to come! :)</p>
+</section>

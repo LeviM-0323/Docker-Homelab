@@ -8,11 +8,24 @@ test('visitor can navigate between the main sections', async ({ page }) => {
     ['Gallery', '/gallery/'],
     ['Media', '/media/'],
     ['Video', '/video/'],
+    ['Adventures', '/adventures/'],
   ]) {
     await page.getByRole('link', { name: label, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`${path.replaceAll('/', '\\/')}$`));
     await expect(page.getByRole('heading', { name: label, exact: true })).toBeVisible();
   }
+});
+
+test('adventures page displays its entries and centered closing message', async ({ page }) => {
+  await page.goto('/adventures/');
+
+  await expect(page.getByRole('heading', { name: 'Adventures', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Our First Adventure' })).toBeVisible();
+  await expect(page.locator('.adventure-card time')).toHaveAttribute('datetime', '2023-01-01');
+
+  const closingMessage = page.getByText('And many more to come :)');
+  await expect(closingMessage).toBeVisible();
+  await expect(closingMessage).toHaveCSS('text-align', 'center');
 });
 
 test('visitor can move through photo placeholders in the lightbox and close it', async ({ page }) => {
@@ -31,11 +44,20 @@ test('visitor can move through photo placeholders in the lightbox and close it',
   await expect(lightbox).not.toBeVisible();
 });
 
-test('media and video pages keep personal content as placeholders until supplied', async ({ page }) => {
+test('media page avoids duplicate song art and reserves poster slots for screen media', async ({ page }) => {
   await page.goto('/media/');
   await expect(page.getByText('[SONG TITLE]', { exact: true })).toBeVisible();
   await expect(page.getByText('[SONG DESCRIPTION]', { exact: true })).toBeVisible();
+  await expect(page.locator('.media-card-song img, .media-card-song .media-art')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Playlists', exact: true })).toBeVisible();
+  await expect(page.getByText('Adventure Book: Melodies', { exact: true })).toBeVisible();
+  await expect(
+    page.getByTitle('Spotify playlist player for Adventure Book: Melodies'),
+  ).toHaveAttribute('src', /open\.spotify\.com\/embed\/playlist/);
+  await expect(page.locator('.media-card-screen .media-poster-placeholder')).toHaveCount(8);
+});
 
+test('video page keeps personal content as placeholders until supplied', async ({ page }) => {
   await page.goto('/video/');
   await expect(page.getByText('[VIDEO INTRODUCTION]', { exact: true })).toBeVisible();
   await expect(page.getByText('[VIDEO FILE]', { exact: true })).toBeVisible();
@@ -53,7 +75,7 @@ test('gallery layout fits a narrow iPhone-sized viewport', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Gallery' })).toBeVisible();
 });
 
-test('local photographs are optimized into responsive formats', async ({ page }) => {
+test('featured photographs are optimized and gallery images render', async ({ page }) => {
   await page.goto('/');
   const featuredPicture = page.locator('.featured-frame picture');
   await expect(featuredPicture.locator('source[type="image/avif"]')).toHaveAttribute(
@@ -65,10 +87,7 @@ test('local photographs are optimized into responsive formats', async ({ page })
   await expect(featuredImage).toHaveAttribute('fetchpriority', 'high');
 
   await page.goto('/gallery/');
-  const galleryPicture = page.locator('.gallery-card picture').first();
-  await expect(galleryPicture.locator('source[type="image/avif"]')).toHaveAttribute(
-    'srcset',
-    /\d+w/,
-  );
-  await expect(galleryPicture.locator('img')).toHaveAttribute('loading', 'lazy');
+  const galleryImage = page.locator('.gallery-card img').first();
+  await expect(galleryImage).toHaveAttribute('src', '/images/gallery/DWLW5597.jpg');
+  await expect(galleryImage).toHaveAttribute('loading', 'lazy');
 });

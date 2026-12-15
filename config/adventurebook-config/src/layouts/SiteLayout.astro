@@ -4,6 +4,7 @@ const currentPath = Astro.url.pathname;
 const navigation = [
   { label: 'Home', href: '/' },
   { label: 'Gallery', href: '/gallery/' },
+  { label: 'Adventures', href: '/adventures/' },
   { label: 'Media', href: '/media/' },
   { label: 'Video', href: '/video/' },
 ];
@@ -17,7 +18,7 @@ const navigation = [
     <meta name="theme-color" content="#fff9fa" />
     <meta name="description" content="A personal digital scrapbook." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>{title} | Adventure Book</title>
+    <title>{title} | Levi and Cassie's Adventure Book</title>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -35,8 +36,8 @@ const navigation = [
     </header>
     <slot />
     <footer class="site-footer">
-      <span>Adventure Book</span>
-      <span>Personal content supplied by the site owner.</span>
+      <span>Levi and Cassie's Adventure Book</span>
+      <span>Made by Levi with love <3</span>
     </footer>
   </body>
 </html>
