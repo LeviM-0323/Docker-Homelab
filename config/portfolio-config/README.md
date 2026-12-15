@@ -26,6 +26,10 @@ Compose reports container readiness from `/api/health`. Set
 the `portfolio_sessions` table on first account access; the existing `users`
 table must already be present.
 
+The staged portfolio app also serves `/api/homepage_status.php` with the
+`status`, `version`, and `message` fields expected by the Homepage custom
+widget. This compatibility route does not change the live PHP endpoint.
+
 The contact form and account-verification messages use SMTP configured through
 `PORTFOLIO_SMTP_HOST`, `PORTFOLIO_SMTP_PORT`, `PORTFOLIO_SMTP_SECURE`,
 `PORTFOLIO_SMTP_USERNAME`, `PORTFOLIO_SMTP_PASSWORD`, and
@@ -56,6 +60,6 @@ runs the HTTP tests inside the app container, then removes the test container.
 The test app has no published host port and is not attached to the production
 proxy or database network.
 
-The checks cover the public health response, server-rendered public pages, and
-the sign-in, registration, email-verification, and session flows against an
-isolated MySQL database and Mailpit test mail sink.
+The checks cover the public health and Homepage status responses,
+server-rendered public pages, and the sign-in, registration, email-verification,
+and session flows against an isolated MySQL database and Mailpit test mail sink.
