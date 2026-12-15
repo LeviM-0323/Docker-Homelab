@@ -8,7 +8,12 @@ test("staged app reports readiness over HTTP", async () => {
 
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /application\/json/);
-  assert.deepEqual(await response.json(), { status: "ok" });
+
+  const body = await response.json();
+  assert.equal(body.status, "ok");
+  assert.equal(body.service, "portfolio");
+  assert.equal(typeof body.version, "string");
+  assert.notEqual(body.version, "");
 });
 
 test("staged homepage preserves Levi's identity in a usable portfolio", async () => {

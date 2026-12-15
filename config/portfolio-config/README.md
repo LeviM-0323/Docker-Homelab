@@ -27,7 +27,7 @@ the `portfolio_sessions` table on first account access; the existing `users`
 table must already be present.
 
 The Homepage widget uses `/api/health`, the same JSON endpoint used by the
-Compose health check.
+Compose health check. It returns `status`, `service`, and `version` fields.
 
 The contact form and account-verification messages use SMTP configured through
 `PORTFOLIO_SMTP_HOST`, `PORTFOLIO_SMTP_PORT`, `PORTFOLIO_SMTP_SECURE`,
