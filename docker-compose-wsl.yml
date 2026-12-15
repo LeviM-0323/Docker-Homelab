@@ -1,4 +1,102 @@
 services:
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    mem_limit: 512M
+    # network_mode: "service:gluetun"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - UMASK=002
+      - TZ=${TZ}
+    volumes:
+      - ${CONFIG}/sonarr-config:/config
+      - ${MEDIA}:/media
+    ports:
+      - "8989:8989"
+    restart: unless-stopped
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    mem_limit: 256M
+    # network_mode: "service:gluetun"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - UMASK=002
+      - TZ=${TZ}
+    volumes:
+      - ${CONFIG}/radarr-config:/config
+      - ${MEDIA}:/media
+    ports:
+      - "7878:7878"
+    restart: unless-stopped
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:develop
+    container_name: prowlarr
+    mem_limit: 256M
+    environment:
+      - PUID=13006
+      - PGID=13000
+      - UMASK=002
+      - TZ=${TZ}
+    volumes:
+      - ${CONFIG}/prowlarr-config:/config
+    ports:
+      - "9696:9696"
+    restart: unless-stopped
+
+  sabnzbd:
+    image: lscr.io/linuxserver/sabnzbd:latest
+    container_name: sabnzbd
+    # network_mode: "service:gluetun"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - UMASK=002
+      - TZ=${TZ}
+    volumes:
+      - ${MEDIA}:/media
+      - ${CONFIG}/sabnzbd-config:/config
+      - /home/levi/Downloads:/watched
+    ports:
+      - "8081:8081"
+    restart: unless-stopped
+
+  tautulli:
+    image: lscr.io/linuxserver/tautulli:latest
+    container_name: tautulli
+    mem_limit: 256M
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=${TZ}
+    volumes:
+      - ${CONFIG}/tautulli-config:/config
+    ports:
+      - 8181:8181
+    restart: unless-stopped
+
+  doplarr:
+    image: lscr.io/linuxserver/doplarr:3.8.0
+    container_name: doplarr
+    mem_limit: 512M
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=${TZ}
+      - DISCORD__TOKEN=${DOPLARR_TOKEN}
+      - RADARR__API=${RADARR_TOKEN}
+      - RADARR__URL=http://192.168.2.254:7878
+      - SONARR__API=${SONARR_TOKEN}
+      - SONARR__URL=http://192.168.2.254:8989
+      - DISCORD__MAX_RESULTS=10 #optional
+      - DISCORD__REQUESTED_MSG_STYLE=:embed #optional
+      - PARTIAL_SEASONS=false #optional
+      - LOG_LEVEL=:info #optional
+    restart: unless-stopped
   nginx:
     image: lscr.io/linuxserver/nginx:latest
     container_name: nginx
@@ -36,6 +134,117 @@ services:
     networks:
       - db_network
       - proxy
+
+  portfolio:
+    build:
+      context: ./config/portfolio-config
+    environment:
+      NEXT_TELEMETRY_DISABLED: "1"
+      DATABASE_URL: ${PORTFOLIO_DATABASE_URL:-}
+      VIRTUAL_HOST: "levimclean.world"
+      VIRTUAL_PORT: "3000"
+      LETSENCRYPT_HOST: "levimclean.world"
+      LETSENCRYPT_EMAIL: "levi@levimclean.world"
+    expose:
+      - "3000"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(async (response) => { const body = await response.json(); process.exit(response.ok && body.status === 'ok' ? 0 : 1); }).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+    depends_on:
+      nginx-proxy:
+        condition: service_started
+    networks:
+      - proxy
+      - db_network
+
+  adventurebook:
+    build:
+      context: ./config/adventurebook-config
+    image: adventurebook:latest
+    container_name: adventurebook
+    mem_limit: 128M
+    ports:
+      - "127.0.0.1:4174:80"
+    restart: unless-stopped
+    labels:
+      - com.centurylinklabs.watchtower.enable=false
+    networks:
+      - proxy
+
+  portfolio-e2e:
+    profiles:
+      - portfolio-test
+    build:
+      context: ./config/portfolio-config
+      target: test-runner
+    environment:
+      DATABASE_URL: mysql://portfolio_test:portfolio-test-only@portfolio-test-db:3306/portfolio_test
+      NEXT_TELEMETRY_DISABLED: "1"
+      SMTP_HOST: portfolio-mailpit
+      SMTP_PORT: "1025"
+      SMTP_SECURE: "false"
+    expose:
+      - "3000"
+    volumes:
+      - ./config/portfolio-config/tests:/app/tests:ro
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(async (response) => { const body = await response.json(); process.exit(response.ok && body.status === 'ok' ? 0 : 1); }).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    depends_on:
+      portfolio-test-db:
+        condition: service_healthy
+      portfolio-mailpit:
+        condition: service_started
+    networks:
+      - portfolio_test
+    restart: "no"
+
+  portfolio-test-db:
+    profiles:
+      - portfolio-test
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: portfolio_test
+      MYSQL_USER: portfolio_test
+      MYSQL_PASSWORD: portfolio-test-only
+      MYSQL_ROOT_PASSWORD: portfolio-test-root-only
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - MYSQL_PWD=$$MYSQL_PASSWORD mysql --protocol=TCP --host=127.0.0.1 --user=$$MYSQL_USER --database=$$MYSQL_DATABASE --execute='SELECT 1' >/dev/null 2>&1
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    networks:
+      - portfolio_test
+    restart: "no"
+
+  portfolio-mailpit:
+    profiles:
+      - portfolio-test
+    image: axllent/mailpit:v1.27.8
+    expose:
+      - "1025"
+      - "8025"
+    networks:
+      - portfolio_test
+    restart: "no"
 
   acme-companion:
     image: nginxproxy/acme-companion
@@ -93,6 +302,29 @@ services:
     restart: unless-stopped
     networks:
       - db_network
+
+  levibot:
+    container_name: levibot
+    build: ${CONFIG}/discord-bot
+    mem_limit: 256M
+    environment:
+      - TZ=${TZ}
+    restart: unless-stopped
+    labels:
+      - com.centurylinklabs.watchtower.enable=false
+
+  muse:
+    image: ghcr.io/museofficial/muse:latest # pr-1256
+    container_name: music_bot
+    mem_limit: 256M
+    restart: unless-stopped
+    volumes:
+      - ${CONFIG}/muse-config:/data
+    environment:
+      - DISCORD_TOKEN=${MUSE_TOKEN}
+      - YOUTUBE_API_KEY=${YOUTUBE_KEY}
+      - SPOTIFY_CLIENT_ID=${SPOTIFY_CLIENT}
+      - SPOTIFY_CLIENT_SECRET=${SPOTIFY_SECRET}
 
   gitea:
     image: gitea/gitea:latest
@@ -222,10 +454,23 @@ services:
     networks:
       - proxy
 
+  openwebui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: openwebui
+    ports:
+      - "8760:8080"
+    volumes:
+      - ${CONFIG}/openwebui-config:/app/backend/data
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
 networks:
   proxy:
   db_network:
     driver: bridge
+  portfolio_test:
+    internal: true
 
 volumes:
   nginx_proxy_certs:

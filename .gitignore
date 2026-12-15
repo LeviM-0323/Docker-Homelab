@@ -6,6 +6,8 @@ config/
 config/*
 !config/portfolio-config/
 !config/adventurebook-config/
+!config/adventurebook-config/src/pages/media/
+!config/adventurebook-config/src/pages/media/**
 config/portfolio-config/*
 !config/portfolio-config/app/
 !config/portfolio-config/app/**

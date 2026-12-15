@@ -380,3 +380,17 @@
   #     - 'host.docker.internal:host-gateway'
   #   networks:
   #     - proxy
+
+  # seerr:
+  #   image: ghcr.io/seerr-team/seerr:latest
+  #   init: true
+  #   container_name: seerr
+  #   environment:
+  #     - LOG_LEVEL=debug
+  #     - TZ=${TZ}
+  #     - PORT=5055 #optional
+  #   ports:
+  #     - 5055:5055
+  #   volumes:
+  #     - ${CONFIG}/seerr-config:/app/config
+  #   restart: unless-stopped

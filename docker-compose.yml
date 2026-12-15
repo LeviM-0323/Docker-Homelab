@@ -50,7 +50,7 @@ services:
     restart: unless-stopped
 
   prowlarr:
-    image: lscr.io/linuxserver/prowlarr:develop
+    image: lscr.io/linuxserver/prowlarr:latest
     container_name: prowlarr
     mem_limit: 256M
     environment:
@@ -114,20 +114,6 @@ services:
       - LOG_LEVEL=:info #optional
     restart: unless-stopped
 
-  seerr:
-    image: ghcr.io/seerr-team/seerr:latest
-    init: true
-    container_name: seerr
-    environment:
-      - LOG_LEVEL=debug
-      - TZ=${TZ}
-      - PORT=5055 #optional
-    ports:
-      - 5055:5055
-    volumes:
-      - ${CONFIG}/seerr-config:/app/config
-    restart: unless-stopped
-
   #----------------------- DEVELOPMENT CONTAINERS -----------------#
   nginx:
     image: lscr.io/linuxserver/nginx:latest
@@ -165,18 +151,18 @@ services:
       - proxy
 
   portfolio:
-    build:
-      context: ./config/portfolio-config
+    image: reg.levimclean.world/portfolio:latest
+    container_name: portfolio
     environment:
       NEXT_TELEMETRY_DISABLED: "1"
       DATABASE_URL: ${PORTFOLIO_DATABASE_URL:-}
-      SMTP_HOST: ${PORTFOLIO_SMTP_HOST:-}
-      SMTP_PORT: ${PORTFOLIO_SMTP_PORT:-587}
-      SMTP_SECURE: ${PORTFOLIO_SMTP_SECURE:-false}
-      SMTP_USERNAME: ${PORTFOLIO_SMTP_USERNAME:-}
-      SMTP_PASSWORD: ${PORTFOLIO_SMTP_PASSWORD:-}
-      SMTP_FROM: ${PORTFOLIO_SMTP_FROM:-noreply@levimclean.world}
-      CONTACT_EMAIL: ${PORTFOLIO_CONTACT_EMAIL:-levi@levimclean.world}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USERNAME: ${SMTP_EMAIL:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-noreply@levimclean.world}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-levi@levimclean.world}
       APP_BASE_URL: https://levimclean.world
       VIRTUAL_HOST: "levimclean.world"
       VIRTUAL_PORT: "3000"
@@ -198,6 +184,8 @@ services:
     depends_on:
       nginx-proxy:
         condition: service_started
+    labels:
+      - com.centurylinklabs.watchtower.enable=false
     networks:
       - proxy
       - db_network
@@ -211,6 +199,8 @@ services:
     ports:
       - "127.0.0.1:4174:80"
     restart: unless-stopped
+    labels:
+      - com.centurylinklabs.watchtower.enable=false
     networks:
       - proxy
 
@@ -221,7 +211,7 @@ services:
       context: ./config/portfolio-config
       target: test-runner
     environment:
-      DATABASE_URL: mysql://portfolio_test:portfolio-test-only@portfolio-test-db:3306/portfolio_test
+      DATABASE_URL: mysql://portfolio_test:${PORTFOLIO_TEST_DB_PASSWORD:-portfolio-test-only}@portfolio-test-db:3306/portfolio_test
       NEXT_TELEMETRY_DISABLED: "1"
       SMTP_HOST: portfolio-mailpit
       SMTP_PORT: "1025"
@@ -247,6 +237,8 @@ services:
         condition: service_healthy
       portfolio-mailpit:
         condition: service_started
+    labels:
+      - com.centurylinklabs.watchtower.enable=false
     networks:
       - portfolio_test
     restart: "no"
@@ -453,7 +445,7 @@ services:
     command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TOKEN}
     environment:
       - TUNNEL_TOKEN=${CLOUDFLARE_TOKEN}
-  
+
   cloudflared-ddns:
     image: oznu/cloudflare-ddns:latest
     container_name: cloudflared-ddns
@@ -463,6 +455,25 @@ services:
       - API_KEY=${CLOUDFLARE_TOKEN2}
       - ZONE=levimclean.world
       - TZ=${TZ}
+
+  registry:
+    image: registry:latest
+    container_name: registry
+    mem_limit: 128M
+    environment:
+      - VIRTUAL_HOST=reg.levimclean.world
+      - VIRTUAL_PORT=5000
+      - LETSENCRYPT_HOST=reg.levimclean.world
+      - LETSENCRYPT_EMAIL=levi@levimclean.world
+      - PROXY_READ_TIMEOUT=900
+      - PROXY_SEND_TIMEOUT=900
+    volumes:
+      - ${CONFIG}/registry-config:/var/lib/registry
+    expose:
+      - "5000"
+    restart: unless-stopped
+    networks:
+      - proxy
 
   wireguard:
     image: lscr.io/linuxserver/wireguard:latest
@@ -530,7 +541,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
     ports:
       - "3001:3001"
-  
+
   vaultwarden:
     image: vaultwarden/server:latest
     container_name: vaultwarden
