@@ -26,9 +26,10 @@ Compose reports container readiness from `/api/health`. Set
 the `portfolio_sessions` table on first account access; the existing `users`
 table must already be present.
 
-The staged portfolio app also serves `/api/homepage_status.php` with the
-`status`, `version`, and `message` fields expected by the Homepage custom
-widget. This compatibility route does not change the live PHP endpoint.
+The staged portfolio app serves `/api/homepage_status` with the `status`,
+`version`, and `message` fields expected by the Homepage custom widget. Its
+`/api/homepage_status.php` URL rewrites to this route without changing the live
+PHP endpoint.
 
 The contact form and account-verification messages use SMTP configured through
 `PORTFOLIO_SMTP_HOST`, `PORTFOLIO_SMTP_PORT`, `PORTFOLIO_SMTP_SECURE`,

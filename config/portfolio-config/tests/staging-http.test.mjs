@@ -12,17 +12,19 @@ test("staged app reports readiness over HTTP", async () => {
 });
 
 test("staged app preserves the Homepage status API over HTTP", async () => {
-  const response = await fetch(`${baseUrl}/api/homepage_status.php`);
+  for (const path of ["/api/homepage_status.php", "/api/homepage_status"]) {
+    const response = await fetch(`${baseUrl}${path}`);
 
-  assert.equal(response.status, 200);
-  assert.match(response.headers.get("content-type") ?? "", /application\/json/);
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get("content-type") ?? "", /application\/json/);
 
-  const body = await response.json();
-  assert.equal(body.status, "ok");
-  assert.equal(typeof body.version, "string");
-  assert.notEqual(body.version, "");
-  assert.equal(typeof body.message, "string");
-  assert.notEqual(body.message, "");
+    const body = await response.json();
+    assert.equal(body.status, "ok");
+    assert.equal(typeof body.version, "string");
+    assert.notEqual(body.version, "");
+    assert.equal(typeof body.message, "string");
+    assert.notEqual(body.message, "");
+  }
 });
 
 test("staged homepage preserves Levi's identity in a usable portfolio", async () => {
