@@ -1,5 +1,5 @@
 export const videoContent = {
-  src: '',
+  src: '/videos/cassie-video.mp4',
   introduction: 'Something heartfelt I made for you...',
-  downloadName: 'adventure-book-video.mp4',
+  downloadName: 'cassie-video.mp4',
 };

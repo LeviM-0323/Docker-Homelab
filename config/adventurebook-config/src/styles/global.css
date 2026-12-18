@@ -182,7 +182,6 @@ h2 {
   box-shadow: var(--shadow);
 }
 
-.featured-frame img,
 .featured-placeholder {
   display: grid;
   width: 100%;
@@ -193,6 +192,12 @@ h2 {
   background:
     linear-gradient(135deg, rgb(255 255 255 / 55%), transparent 60%),
     repeating-linear-gradient(135deg, #fff5f6 0 14px, #fcecef 14px 28px);
+}
+
+.featured-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .featured-frame picture {

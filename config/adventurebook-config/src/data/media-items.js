@@ -1,17 +1,45 @@
 export const songs = [
   {
-    title: '[SONG TITLE]',
-    artist: '[ARTIST]',
+    title: '5 Days in May',
+    artist: 'Blue Rodeo',
     description: '[SONG DESCRIPTION]',
-    url: '',
-    spotifyEmbedUrl: '',
+    url: 'https://open.spotify.com/track/5AIcpQ7JFM3DZju7bPqb8t?si=b5c98b33fde64c29',
+    spotifyEmbedUrl: 'https://open.spotify.com/embed/track/5AIcpQ7JFM3DZju7bPqb8t?utm_source=generator&si=2bd75946952d40c6',
+  },
+  {
+    title: 'Fade Into You',
+    artist: 'Mazzy Star',
+    description: '[SONG DESCRIPTION]',
+    url: 'https://open.spotify.com/track/1LzNfuep1bnAUR9skqdHCK?si=c9bf90e96f1b410d',
+    spotifyEmbedUrl: 'https://open.spotify.com/embed/track/1LzNfuep1bnAUR9skqdHCK?utm_source=generator&si=f22481a1d3234314',
+  },
+  {
+    title: 'Luv (sic) pt2',
+    artist: 'Nujabes',
+    description: '[SONG DESCRIPTION]',
+    url: 'https://open.spotify.com/track/0buTtrWfNRCjZvUsiUxXfm?si=a65270ebfb6e4da7',
+    spotifyEmbedUrl: 'https://open.spotify.com/embed/track/0buTtrWfNRCjZvUsiUxXfm?utm_source=generator&si=f62df7f04f0e4c0a',
+  },
+  {
+    title: 'Under Your Spell',
+    artist: 'Snow Strippers',
+    description: '[SONG DESCRIPTION]',
+    url: 'https://open.spotify.com/track/5q0N5SaFhROG9UQiPukv9p?si=dbb74098b75446e8',
+    spotifyEmbedUrl: 'https://open.spotify.com/embed/track/5q0N5SaFhROG9UQiPukv9p?utm_source=generator&si=a77bf29d9fc44670',
+  },
+  {
+    title: 'Who\'s Crying Now',
+    artist: 'Journey',
+    description: '[SONG DESCRIPTION]',
+    url: 'https://open.spotify.com/track/4KWzsYmXYYbTjb4tYxulvd?si=d42d288462514c85',
+    spotifyEmbedUrl: 'https://open.spotify.com/embed/track/4KWzsYmXYYbTjb4tYxulvd?utm_source=generator&si=b79bbef61c904dff',
   },
 ];
 
 export const playlists = [
   {
     title: 'Adventure Book: Melodies',
-    description: 'A collection of songs that make me think about you or times we’ve had together :)',
+    description: 'A collection of songs that make me think about you or times we\'ve had together :)',
     spotifyEmbedUrl: 'https://open.spotify.com/embed/playlist/0B3PUEvZAnys6eqTLutNTK?utm_source=generator&si=c6eb972e3cfe4ded',
     url: 'https://open.spotify.com/playlist/0B3PUEvZAnys6eqTLutNTK?si=774d335f816145ab&pt=69db0b5395492573b64290bec45376d7',
   },

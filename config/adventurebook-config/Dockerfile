@@ -9,9 +9,14 @@ COPY src ./src
 COPY public ./public
 RUN npm run build
 
-FROM nginx:alpine AS runtime
+FROM nginx:stable AS runtime
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libheif-examples wget \
+    && rm -rf /var/lib/apt/lists/*
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
+COPY convert-heic.sh /docker-entrypoint.d/40-convert-heic.sh
+RUN chmod +x /docker-entrypoint.d/40-convert-heic.sh
 
 EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
