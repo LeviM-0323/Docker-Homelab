@@ -1,6 +1,7 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import Gallery from '../../components/Gallery.astro';
+import ContentEditor from '../../components/ContentEditor.astro';
 import { galleryItems } from '../../data/gallery-items.js';
 import '../../styles/global.css';
 ---
@@ -11,6 +12,7 @@ import '../../styles/global.css';
       <p class="eyebrow">Our pictures and videos</p>
       <h1>Gallery</h1>
     </header>
+    <ContentEditor collection="gallery" />
     <Gallery items={galleryItems} />
   </main>
 </SiteLayout>

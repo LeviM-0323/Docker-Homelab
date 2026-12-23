@@ -156,11 +156,11 @@ services:
     environment:
       NEXT_TELEMETRY_DISABLED: "1"
       DATABASE_URL: ${PORTFOLIO_DATABASE_URL:-}
-      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_HOST: ${SMTP_HOST}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_SECURE: ${SMTP_SECURE:-false}
-      SMTP_USERNAME: ${SMTP_EMAIL:-}
-      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_USERNAME: ${SMTP_EMAIL}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
       SMTP_FROM: ${SMTP_FROM:-noreply@levimclean.world}
       CONTACT_EMAIL: ${CONTACT_EMAIL:-levi@levimclean.world}
       APP_BASE_URL: https://levimclean.world
@@ -190,14 +190,58 @@ services:
       - proxy
       - db_network
 
+  adventurebook-api:
+    build:
+      context: ./config/adventurebook-config
+      target: api
+    image: adventurebook-api:latest
+    container_name: adventurebook-api
+    environment:
+      - PORT=3001
+      - ENTRIES_DIR=/app/data
+      - GALLERY_DIR=/usr/share/nginx/html/images/gallery
+      - CONVERTER_SCRIPT=/app/convert-heic.sh
+    mem_limit: 512M
+    expose:
+      - "3001"
+    volumes:
+      - ./config/adventurebook-config/runtime-data:/app/data
+      - ./config/adventurebook-config/public/images/gallery:/usr/share/nginx/html/images/gallery
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3001/api/health').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    labels:
+      - com.centurylinklabs.watchtower.enable=false
+    networks:
+      - proxy
+
   adventurebook:
     build:
       context: ./config/adventurebook-config
+      target: runtime
     image: adventurebook:latest
     container_name: adventurebook
+    environment:
+      - VIRTUAL_HOST=cassie.levimclean.world
+      - VIRTUAL_PORT=80
+      - LETSENCRYPT_HOST=cassie.levimclean.world
+      - LETSENCRYPT_EMAIL=levi@levimclean.world
     mem_limit: 128M
     ports:
       - "127.0.0.1:4174:80"
+    volumes:
+      - ./config/adventurebook-config/public/images/gallery:/usr/share/nginx/html/images/gallery
+    depends_on:
+      adventurebook-api:
+        condition: service_healthy
     restart: unless-stopped
     labels:
       - com.centurylinklabs.watchtower.enable=false
@@ -301,7 +345,7 @@ services:
     user: "1000:1000"
     restart: unless-stopped
     environment:
-      - MYSQL_ROOT_PASSWORD=123
+      - MYSQL_ROOT_PASSWORD={MYSQL_ROOT_PASSWORD}
     volumes:
       - ${CONFIG}/mysql-config:/var/lib/mysql
     networks:
@@ -316,7 +360,7 @@ services:
     user: "1000:1000"
     restart: unless-stopped
     environment:
-      - MYSQL_ROOT_PASSWORD=123
+      - MYSQL_ROOT_PASSWORD={MYSQL_ROOT_PASSWORD}
     volumes:
       - ${CONFIG}/mariadb-config:/var/lib/mysql
     networks:

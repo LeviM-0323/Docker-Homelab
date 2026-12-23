@@ -1,8 +1,8 @@
 const dialog = document.querySelector('[data-lightbox]');
-const triggers = [...document.querySelectorAll('[data-lightbox-trigger]')];
 
-if (dialog instanceof HTMLDialogElement && triggers.length > 0) {
+if (dialog instanceof HTMLDialogElement) {
   const image = dialog.querySelector('[data-lightbox-image]');
+  const video = dialog.querySelector('[data-lightbox-video]');
   const placeholder = dialog.querySelector('[data-lightbox-placeholder]');
   const placeholderText = placeholder?.querySelector('span');
   const caption = dialog.querySelector('[data-lightbox-caption]');
@@ -12,14 +12,35 @@ if (dialog instanceof HTMLDialogElement && triggers.length > 0) {
   let activeIndex = 0;
 
   const showItem = (index) => {
+    const triggers = [...document.querySelectorAll('[data-lightbox-trigger]')];
+    if (triggers.length === 0) return;
     activeIndex = (index + triggers.length) % triggers.length;
     const trigger = triggers[activeIndex];
     const source = trigger.dataset.src;
     const alt = trigger.dataset.alt || '';
     const itemCaption = trigger.dataset.caption || alt;
     const itemDate = trigger.dataset.date || '';
+    const isVideo = trigger.dataset.kind === 'video';
 
-    if (source && image instanceof HTMLImageElement) {
+    if (video instanceof HTMLVideoElement) {
+      video.pause();
+      video.removeAttribute('src');
+      video.removeAttribute('poster');
+      video.hidden = true;
+    }
+
+    if (isVideo && source && video instanceof HTMLVideoElement) {
+      if (image instanceof HTMLImageElement) {
+        image.removeAttribute('src');
+        image.hidden = true;
+      }
+      if (placeholder) placeholder.hidden = true;
+      video.src = source;
+      video.poster = trigger.dataset.poster || '';
+      video.setAttribute('aria-label', itemCaption);
+      video.hidden = false;
+      video.load();
+    } else if (!isVideo && source && image instanceof HTMLImageElement) {
       image.src = source;
       image.alt = alt;
       image.hidden = false;
@@ -44,16 +65,29 @@ if (dialog instanceof HTMLDialogElement && triggers.length > 0) {
     if (next instanceof HTMLButtonElement) next.disabled = onlyOneItem;
   };
 
-  triggers.forEach((trigger, index) => {
-    trigger.addEventListener('click', () => {
-      showItem(index);
-      if (!dialog.open) dialog.showModal();
-    });
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const trigger = event.target.closest('[data-lightbox-trigger]');
+    if (!(trigger instanceof HTMLButtonElement)) return;
+    const triggers = [...document.querySelectorAll('[data-lightbox-trigger]')];
+    const index = triggers.indexOf(trigger);
+    if (index === -1) return;
+    showItem(index);
+    if (!dialog.open) dialog.showModal();
   });
 
   previous?.addEventListener('click', () => showItem(activeIndex - 1));
   next?.addEventListener('click', () => showItem(activeIndex + 1));
   dialog.querySelector('[data-lightbox-close]')?.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => {
+    if (video instanceof HTMLVideoElement) {
+      video.pause();
+      video.removeAttribute('src');
+      video.removeAttribute('poster');
+      video.hidden = true;
+      video.load();
+    }
+  });
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();
   });

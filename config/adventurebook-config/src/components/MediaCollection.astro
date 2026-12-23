@@ -5,7 +5,7 @@ const { songs, playlists, screenMedia } = Astro.props;
 <div class="media-collection">
   <section class="media-section" aria-labelledby="songs-heading">
     <h2 id="songs-heading">Songs</h2>
-    <div class="media-grid">
+    <div class="media-grid" data-added-entries="songs">
       {
         songs.map((song) => (
           <article class="media-card media-card-compact media-card-song">
@@ -67,7 +67,7 @@ const { songs, playlists, screenMedia } = Astro.props;
 
   <section class="media-section" aria-labelledby="screen-media-heading">
     <h2 id="screen-media-heading">Movies and TV</h2>
-    <div class="media-grid">
+    <div class="media-grid" data-added-entries="screenMedia">
       {
         screenMedia.map((item) => (
           <article class="media-card media-card-screen">

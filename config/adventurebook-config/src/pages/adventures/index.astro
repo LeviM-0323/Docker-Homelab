@@ -2,6 +2,7 @@
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { adventureItems } from '../../data/adventure-items.js';
 import AdventureCollection from '../../components/AdventureCollection.astro';
+import ContentEditor from '../../components/ContentEditor.astro';
 import '../../styles/global.css';
 ---
 
@@ -11,6 +12,7 @@ import '../../styles/global.css';
       <p class="eyebrow">All of our adventures together, so far!</p>
       <h1>Adventures</h1>
     </header>
+    <ContentEditor collection="adventures" />
     <AdventureCollection items={adventureItems} />
   </main>
 </SiteLayout>

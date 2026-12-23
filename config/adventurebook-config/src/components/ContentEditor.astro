@@ -1,0 +1,138 @@
+---
+const { collection } = Astro.props;
+const definitions = {
+  gallery: { label: 'Add to gallery', title: 'Add gallery media' },
+  adventures: { label: 'Add adventure', title: 'Add an adventure' },
+  media: { label: 'Add media', title: 'Add a song, movie, or TV show' },
+};
+const definition = definitions[collection];
+if (!definition) throw new Error(`Unknown content editor collection: ${collection}`);
+const dialogId = `${collection}-entry-dialog`;
+---
+
+<div class="content-editor" data-content-editor={collection}>
+  <button class="content-editor-open" type="button" data-editor-open aria-haspopup="dialog">
+    {definition.label}
+  </button>
+  <p class="content-editor-page-status" data-editor-page-status role="status" hidden></p>
+  <p class="content-load-status" data-entry-load-status role="status" hidden></p>
+
+  <dialog class="content-editor-dialog" id={dialogId} data-editor-dialog aria-labelledby={`${dialogId}-title`}>
+    <form class="content-editor-form" data-editor-form>
+      <header class="content-editor-header">
+        <h2 id={`${dialogId}-title`}>{definition.title}</h2>
+        <button
+          class="content-editor-close"
+          type="button"
+          data-editor-close
+          aria-label="Close form"
+        >
+          Close
+        </button>
+      </header>
+
+      {
+        collection === 'gallery' ? (
+          <>
+            <label>
+              Image or video
+              <input
+                type="file"
+                name="file"
+                accept=".heic,.heif,.jpg,.jpeg,.png,.webp,.mov,.mp4,.m4v,.webm"
+                data-upload-file
+                required
+              />
+            </label>
+            <label>
+              Alternative text
+              <input type="text" name="alt" maxlength="500" required />
+            </label>
+            <label>
+              Caption <span>(optional)</span>
+              <input type="text" name="caption" maxlength="500" />
+            </label>
+            <div class="content-editor-date" data-upload-date-field hidden>
+              <label>
+                Date
+                <input type="date" name="date" data-upload-date />
+              </label>
+              <p data-upload-date-help></p>
+            </div>
+          </>
+        ) : collection === 'adventures' ? (
+          <>
+            <label>
+              Title
+              <input type="text" name="title" maxlength="200" required />
+            </label>
+            <label>
+              Date
+              <input type="date" name="date" required />
+            </label>
+            <label>
+              Description
+              <textarea name="description" rows="5" maxlength="5000" required></textarea>
+            </label>
+          </>
+        ) : (
+          <>
+            <label>
+              Type
+              <select name="kind" data-media-kind required>
+                <option value="song">Song</option>
+                <option value="movie">Movie</option>
+                <option value="show">TV show</option>
+              </select>
+            </label>
+            <label>
+              Title
+              <input type="text" name="title" maxlength="200" required />
+            </label>
+            <div data-media-fields="song">
+              <label>
+                Artist
+                <input type="text" name="artist" maxlength="200" required />
+              </label>
+              <label>
+                Song URL
+                <input type="url" name="url" placeholder="https://open.spotify.com/track/..." required />
+              </label>
+              <label>
+                Spotify embed URL <span>(optional; inferred from a Spotify song URL)</span>
+                <input type="url" name="spotifyEmbedUrl" placeholder="https://open.spotify.com/embed/track/..." />
+              </label>
+            </div>
+            <div data-media-fields="screen" hidden>
+              <label>
+                Artwork URL <span>(optional)</span>
+                <input type="url" name="artworkSrc" />
+              </label>
+              <label>
+                Media URL <span>(optional)</span>
+                <input type="url" name="screenUrl" />
+              </label>
+            </div>
+            <label>
+              Description <span>(optional)</span>
+              <textarea name="description" rows="4" maxlength="5000"></textarea>
+            </label>
+          </>
+        )
+      }
+
+      <p class="content-editor-status" data-editor-status role="status" aria-live="polite"></p>
+      <div class="content-editor-actions">
+        <button class="content-editor-cancel" type="button" data-editor-close>Cancel</button>
+        <button class="content-editor-submit" type="submit" data-editor-submit>
+          {collection === 'gallery' ? 'Upload and add' : 'Save entry'}
+        </button>
+      </div>
+    </form>
+  </dialog>
+</div>
+
+<script>
+  import '../scripts/content-editor.js';
+  import '../scripts/content-loader.js';
+</script>

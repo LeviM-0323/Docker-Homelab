@@ -1,21 +1,11 @@
 ---
+import { formatDate } from '../utils/format-date.js';
+
 const { items } = Astro.props;
-
-const formatDate = (date) => {
-  const parsedDate = new Date(`${date}T00:00:00Z`);
-  if (Number.isNaN(parsedDate.getTime())) return date;
-
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(parsedDate);
-};
 ---
 
 <section class="adventure-collection" aria-label="Our adventures">
-  <div class="adventure-grid">
+  <div class="adventure-grid" data-added-entries="adventures">
     {
       items.map((item) => (
         <article class="adventure-card">

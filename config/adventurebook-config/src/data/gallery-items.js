@@ -21,6 +21,14 @@ export const galleryItems = [
     date: '2026-06-19',
   },
   {
+    kind: 'video',
+    src: '/images/gallery/IMG_2007.mp4',
+    poster: '/images/gallery/IMG_2007-poster.jpg',
+    alt: 'Gallery video',
+    caption: '',
+    date: '',
+  },
+  {
     kind: 'photo',
     src: '/images/gallery/IMG_2082.JPEG',
     alt: '',
@@ -35,6 +43,14 @@ export const galleryItems = [
     date: '2026-08-06',
   },
   {
+    kind: 'video',
+    src: '/images/gallery/IMG_2085.mp4',
+    poster: '/images/gallery/IMG_2085-poster.jpg',
+    alt: 'Gallery video',
+    caption: '',
+    date: '',
+  },
+  {
     kind: 'photo',
     src: '/images/gallery/IMG_2086.jpg',
     alt: '',
@@ -42,11 +58,27 @@ export const galleryItems = [
     date: '2026-08-06',
   },
   {
+    kind: 'video',
+    src: '/images/gallery/IMG_2086.mp4',
+    poster: '/images/gallery/IMG_2086-poster.jpg',
+    alt: 'Gallery video',
+    caption: '',
+    date: '',
+  },
+  {
     kind: 'photo',
     src: '/images/gallery/IMG_2087.jpg',
     alt: '',
     caption: '',
     date: '2026-08-06',
+  },
+  {
+    kind: 'video',
+    src: '/images/gallery/IMG_2087.mp4',
+    poster: '/images/gallery/IMG_2087-poster.jpg',
+    alt: 'Gallery video',
+    caption: '',
+    date: '',
   },
   {
     kind: 'photo',
@@ -112,6 +144,14 @@ export const galleryItems = [
     date: '2026-08-27',
   },
   {
+    kind: 'video',
+    src: '/images/gallery/IMG_2261.mp4',
+    poster: '/images/gallery/IMG_2261-poster.jpg',
+    alt: 'Gallery video',
+    caption: '',
+    date: '',
+  },
+  {
     kind: 'photo',
     src: '/images/gallery/IMG_2265.jpg',
     alt: '',
@@ -152,6 +192,13 @@ export const galleryItems = [
     alt: '',
     caption: '',
     date: '2026-08-27',
+  },
+  {
+    kind: 'photo',
+    src: '/images/gallery/IMG_2673.jpg',
+    alt: '',
+    caption: '',
+    date: '2026-12-23',
   },
   {
     kind: 'photo',
@@ -509,6 +556,14 @@ export const galleryItems = [
     alt: '',
     caption: '',
     date: '2026-11-21',
+  },
+  {
+    kind: 'video',
+    src: '/images/gallery/IMG_3419.mp4',
+    poster: '/images/gallery/IMG_3419-poster.jpg',
+    alt: 'Gallery video',
+    caption: '',
+    date: '',
   },
   {
     kind: 'photo',

@@ -23,23 +23,40 @@ const items = await Promise.all(
 );
 ---
 
-<div class="gallery-grid">
+<div class="gallery-grid" data-added-entries="gallery">
   {
     items.map((item, index) => (
       <figure class="gallery-card">
         {item.kind === 'video' ? (
           item.src ? (
-            <video
-              class="gallery-video"
-              controls
-              preload="metadata"
-              playsinline
-              poster={item.poster || undefined}
-              aria-label={item.alt}
+            <button
+              class="gallery-trigger gallery-video-trigger"
+              type="button"
+              data-lightbox-trigger
+              data-index={index}
+              data-kind="video"
+              data-src={item.src}
+              data-poster={item.poster || ''}
+              data-alt={item.alt}
+              data-caption={item.caption || ''}
+              data-date={item.date || ''}
+              aria-label={`Open ${item.caption || item.alt} in lightbox`}
             >
-              <source src={item.src} type="video/mp4" />
-              Your browser does not support embedded video.
-            </video>
+              {item.poster ? (
+                <img
+                  class="gallery-video-poster"
+                  src={item.poster}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <span class="gallery-placeholder video-placeholder" aria-hidden="true">
+                  <span>[GALLERY VIDEO]</span>
+                </span>
+              )}
+              <span class="gallery-video-open" aria-hidden="true">Open</span>
+            </button>
           ) : (
             <div class="gallery-placeholder video-placeholder" role="img" aria-label={item.alt}>
               <span>[GALLERY VIDEO]</span>
@@ -51,6 +68,7 @@ const items = await Promise.all(
             type="button"
             data-lightbox-trigger
             data-index={index}
+            data-kind="photo"
             data-src={item.fullSrc || item.src}
             data-alt={item.alt}
             data-caption={item.caption || ''}
@@ -91,12 +109,13 @@ const items = await Promise.all(
 
 <dialog class="lightbox" data-lightbox aria-labelledby="lightbox-caption">
   <div class="lightbox-toolbar">
-    <button class="lightbox-close" type="button" data-lightbox-close aria-label="Close image viewer">
+    <button class="lightbox-close" type="button" data-lightbox-close aria-label="Close gallery viewer">
       Close
     </button>
   </div>
   <div class="lightbox-stage">
     <img data-lightbox-image alt="" hidden />
+    <video class="lightbox-video" data-lightbox-video controls playsinline preload="metadata" hidden />
     <div class="gallery-placeholder lightbox-placeholder" data-lightbox-placeholder hidden>
       <span></span>
     </div>

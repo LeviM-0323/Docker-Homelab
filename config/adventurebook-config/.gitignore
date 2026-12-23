@@ -4,3 +4,6 @@ dist/
 playwright-report/
 test-results/
 public/
+/runtime-data/*
+!/runtime-data/.gitkeep
+website-qr-code.png

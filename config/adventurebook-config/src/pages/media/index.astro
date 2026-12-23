@@ -1,6 +1,7 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import MediaCollection from '../../components/MediaCollection.astro';
+import ContentEditor from '../../components/ContentEditor.astro';
 import { playlists, screenMedia, songs } from '../../data/media-items.js';
 import '../../styles/global.css';
 ---
@@ -11,6 +12,7 @@ import '../../styles/global.css';
       <p class="eyebrow">Music, movies, and tv that remind me of you :)</p>
       <h1>Media</h1>
     </header>
+    <ContentEditor collection="media" />
     <MediaCollection songs={songs} playlists={playlists} screenMedia={screenMedia} />
   </main>
 </SiteLayout>
